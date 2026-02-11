@@ -64,15 +64,89 @@
 //   );
 // }
 
-import { supabase } from '@/lib/supabase/client'
+ "use client";
 
-export default async function Home() {
-  const { data } = await supabase.from('test').select('*')
+import Image from "next/image";
+import Link from "next/link";
+import * as React from "react";
+
+/**
+ * Page d'intro / onboarding correspondant aux frames
+ * "Login Page 1" et "Login Page 2" dans Figma.
+ *
+ * Frame 1 : logo centré seul.
+ * Frame 2 : le logo remonte légèrement, le texte + bouton "Continuer" apparaissent.
+ *
+ * Le clic sur "Continuer" amène ensuite sur /auth/login
+ * qui correspond à la "Login Page 3" (formulaire).
+ *
+ * Logo :
+ * Dépose ton fichier de logo dans public/branding/soutien-scolaire-logo.png
+ * ou adapte simplement le chemin utilisé dans le composant <Image /> ci‑dessous.
+ */
+
+const INTRO_CONTENT_DELAY_MS = 1400;
+
+export default function Home() {
+  const [showContent, setShowContent] = React.useState(false);
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowContent(true);
+    }, INTRO_CONTENT_DELAY_MS);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <main className="p-10">
-      <h1 className="text-2xl font-bold">USC is alive 🏋️‍♂️</h1>
-      <pre>{JSON.stringify(data, null, 2)}</pre>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-amber-50">
+      {/* Halo / dégradés d'arrière-plan pour rappeler Figma */}
+      <div className="pointer-events-none absolute -left-32 -bottom-40 h-72 w-72 rounded-full bg-orange-300/60 blur-3xl" />
+      <div className="pointer-events-none absolute -right-36 -top-40 h-80 w-80 rounded-full bg-orange-400/60 blur-3xl" />
+
+      <section className="relative z-10 flex w-full max-w-xl flex-col items-center px-6 text-center sm:px-8">
+        {/* Bloc logo – bouge légèrement vers le haut quand le contenu apparaît */}
+        <div
+          className={`transition-transform duration-700 ease-out ${
+            showContent ? "-translate-y-6" : ""
+          }`}
+        >
+          <div className="inline-flex items-center justify-center rounded-[32px] bg-amber-50/60 px-6 py-4 shadow-sm shadow-orange-200/60">
+            <Image
+              src="/branding/soutien-scolaire-logo.png"
+              alt="Logo Soutien Scolaire"
+              width={220}
+              height={90}
+              priority
+            />
+          </div>
+        </div>
+
+        {/* Texte + bouton "Continuer" – apparaissent après un léger délai */}
+        <div
+          className={`mt-10 max-w-md space-y-6 transition-opacity duration-700 ease-out ${
+            showContent ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <header>
+            <h1 className="text-xl font-semibold leading-relaxed text-orange-950 sm:text-2xl">
+              Bienvenue sur Soutien Scolaire&nbsp;!
+            </h1>
+            <p className="mt-3 text-sm text-orange-900/80 sm:text-base">
+              On va t&apos;aider à apprendre à ton rythme.
+            </p>
+          </header>
+
+          <div className="pt-2">
+            <Link
+              href="/auth/login"
+              className="inline-flex w-full items-center justify-center rounded-full bg-linear-to-r from-orange-400 via-orange-500 to-orange-600 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-300/70 transition hover:from-orange-500 hover:via-orange-600 hover:to-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-amber-50 sm:text-base"
+            >
+              Continuer
+            </Link>
+          </div>
+        </div>
+      </section>
     </main>
-  )
+  );
 }
